@@ -6,10 +6,12 @@
     <uses-permission android:name="android.permission.MANAGE_MEDIA"/>
     <uses-permission android:name="android.permission.SET_WALLPAPER"/>
     <application android:name=".Luma" android:label="Luma" android:allowBackup="false"
-        android:icon="@drawable/luma" android:theme="@android:style/Theme.Material.NoActionBar">
+        android:icon="@drawable/luma" android:roundIcon="@drawable/luma"
+        android:theme="@android:style/Theme.Material.NoActionBar">
         <activity android:name=".VaultActivity" android:exported="false"
             android:configChanges="orientation|screenSize" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".MainActivity" android:exported="true"
+            android:theme="@style/LumaLaunch"
             android:configChanges="orientation|screenSize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>

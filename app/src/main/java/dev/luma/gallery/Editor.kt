@@ -13,12 +13,13 @@ fun Editor(item: Media, vm: GalleryModel, back: ()->Unit) {
     if (item.video) VideoStudio(item,vm,back) else PhotoStudio(item,vm,back)
 }
 
-internal suspend fun publish(context: Context, video: Boolean, write: (OutputStream)->Unit): android.net.Uri {
+internal suspend fun publish(context: Context, video: Boolean, format: ImageFormat = ImageFormat.PNG,
+                            prefix: String = "Luma", write: (OutputStream)->Unit): android.net.Uri {
     val resolver = context.contentResolver
     val collection = if (video) MediaStore.Video.Media.EXTERNAL_CONTENT_URI else MediaStore.Images.Media.EXTERNAL_CONTENT_URI
     val values = ContentValues().apply {
-        put(MediaStore.MediaColumns.DISPLAY_NAME,"Luma_${System.currentTimeMillis()}"+if (video) ".mp4" else ".png")
-        put(MediaStore.MediaColumns.MIME_TYPE,if (video) "video/mp4" else "image/png")
+        put(MediaStore.MediaColumns.DISPLAY_NAME,"${prefix}_${System.currentTimeMillis()}." + if (video) "mp4" else format.extension)
+        put(MediaStore.MediaColumns.MIME_TYPE,if (video) "video/mp4" else format.mime)
         put(MediaStore.MediaColumns.RELATIVE_PATH,if (video) "Movies/Luma/" else "Pictures/Luma/")
         put(MediaStore.MediaColumns.IS_PENDING,1)
     }

@@ -78,9 +78,15 @@ class MainActivity : ComponentActivity() {
         updateAccess()
     }
     override fun onCreate(savedInstanceState: Bundle?) {
+        setTheme(android.R.style.Theme_Material_NoActionBar)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        if (Build.VERSION.SDK_INT >= 31) {
+            // The first Compose frame continues directly from the system launch mark.
+            splashScreen.setOnExitAnimationListener { it.remove() }
+        }
         setContent {
+            var launching by remember { mutableStateOf(savedInstanceState == null) }
             val options by vm.options.collectAsStateWithLifecycle()
             val dark = options.theme == 2 || options.theme == 0 && isSystemInDarkTheme()
             val colors = if (dark) darkColorScheme(
@@ -92,8 +98,8 @@ class MainActivity : ComponentActivity() {
             MaterialTheme(colorScheme = colors) {
                 SideEffect {
                     androidx.core.view.WindowCompat.getInsetsController(window,window.decorView).apply {
-                        isAppearanceLightStatusBars = !dark
-                        isAppearanceLightNavigationBars = !dark
+                        isAppearanceLightStatusBars = !launching && !dark
+                        isAppearanceLightNavigationBars = !launching && !dark
                     }
                 }
                 val allow = { permission.launch(permissions) }
@@ -117,6 +123,7 @@ class MainActivity : ComponentActivity() {
                         Gallery(vm, requests, options, current == MediaAccess.LIMITED, allow, settings)
                     }
                 }
+                if (launching) LumaSplash { launching = false }
             }
         }
     }
@@ -193,6 +200,7 @@ fun Gallery(vm: GalleryModel, requests: Requests, options: Options, limited: Boo
     }
     val open: (String)->Unit = {
         if (it == "Private vault") vault(emptyList())
+        else if (it == "Color picker" || it == "Collage maker" || BatchTool.entries.any { tool -> tool.title == it }) nav.navigate(it)
         else {
             query = ""
             filter = it
@@ -288,6 +296,9 @@ fun Gallery(vm: GalleryModel, requests: Requests, options: Options, limited: Boo
                     }
                 }
             }
+            composable("Color picker") { ColorPicker(back) }
+            composable("Collage maker") { CollageMaker(vm,back) }
+            for (tool in BatchTool.entries) composable(tool.title) { BatchImageScreen(tool,vm,back) }
             composable("Viewer") {
                 val list = timeline?.items
                 if (list?.isEmpty() == true || failed) LaunchedEffect(Unit) { back() }

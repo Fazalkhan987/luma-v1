@@ -30,18 +30,18 @@ import androidx.compose.ui.text.input.KeyboardType
 import kotlin.math.*
 
 @Composable
-private fun Strip(content: @Composable RowScope.()->Unit) {
+internal fun Strip(content: @Composable RowScope.()->Unit) {
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(8.dp),verticalAlignment = Alignment.CenterVertically,content = content)
 }
 
 @Composable
-private fun Choice(label: String, chosen: Boolean = false, onClick: ()->Unit) {
+internal fun Choice(label: String, chosen: Boolean = false, onClick: ()->Unit) {
     FilterChip(chosen,onClick,label = { Text(label) })
 }
 
 @Composable
-private fun Swatches(color: Int, transparent: Boolean = false, choose: (Int)->Unit) {
+internal fun Swatches(color: Int, transparent: Boolean = false, choose: (Int)->Unit) {
     Strip {
         if (transparent) Choice("Clear",color == 0) { choose(0) }
         palette.forEachIndexed { index,tint ->
@@ -55,7 +55,7 @@ private fun Swatches(color: Int, transparent: Boolean = false, choose: (Int)->Un
 }
 
 @Composable
-private fun Dial(name: String,value: Float,range: ClosedFloatingPointRange<Float> = 0f..1f,
+internal fun Dial(name: String,value: Float,range: ClosedFloatingPointRange<Float> = 0f..1f,
                  finish: ()->Unit = {}, multiplier: Float = 100f, change: (Float)->Unit) {
     Row(Modifier.fillMaxWidth(),verticalAlignment = Alignment.CenterVertically) {
         Text(name,fontSize = 13.sp)

@@ -114,9 +114,12 @@ fun Tools(lib: Library, options: Options, open: (String)->Unit) {
     val size = remember(lib) { lib.visible.sumOf { it.bytes } }
     fun bytes(n: Long) = Formatter.formatShortFileSize(context,n)
     val tools = listOf("Search" to Icons.Rounded.Search,"Favorites" to Icons.Rounded.Favorite,
+        "Collage maker" to Icons.Rounded.Dashboard,"Image format converter" to Icons.Rounded.Transform,
+        "Image compressor" to Icons.Rounded.Compress,"Image resizer" to Icons.Rounded.AspectRatio,
+        "Color picker" to Icons.Rounded.Colorize,"Videos" to Icons.Rounded.Movie,
         "Trash" to Icons.Rounded.DeleteOutline,"Duplicates" to Icons.Rounded.ContentCopy,
-        "Large files" to Icons.Rounded.DataUsage,"Private vault" to Icons.Rounded.Lock,
-        "Videos" to Icons.Rounded.Movie).filter { it.first != "Private vault" || options.hidden }
+        "Large files" to Icons.Rounded.DataUsage,"Private vault" to Icons.Rounded.Lock)
+        .filter { it.first != "Private vault" || options.hidden }
     LazyVerticalGrid(GridCells.Adaptive(148.dp),contentPadding = PaddingValues(16.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item(span = { GridItemSpan(maxLineSpan) }) {
@@ -144,6 +147,11 @@ fun Tools(lib: Library, options: Options, open: (String)->Unit) {
                     "Search" -> "Name, folder, date"
                     "Private vault" -> "PIN protected"
                     "Videos" -> "All clips"
+                    "Color picker" -> "HEX & RGB from a photo"
+                    "Collage maker" -> "Combine up to 9 photos"
+                    "Image format converter" -> "JPEG, PNG & WebP"
+                    "Image compressor" -> "Target size or quality"
+                    "Image resizer" -> "Pixels, ratios & scale"
                     else -> "Saved in Luma"
                 },style = MaterialTheme.typography.bodySmall,color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
